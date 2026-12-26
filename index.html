@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediConnect — Your Health Records. Connected Everywhere.</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .navbar { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+    [data-theme="dark"] .navbar { background: rgba(15,23,42,0.92); }
+    .nav-inner { height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand-logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.2rem; }
+    .brand-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 1.25rem; }
+    .nav-links { display: flex; align-items: center; gap: 24px; font-size: 0.9rem; font-weight: 500; color: var(--text-muted); }
+    .nav-links a:hover { color: var(--primary); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .dropdown { position: relative; }
+    .dropdown-menu { position: absolute; right: 0; top: calc(100% + 8px); width: 210px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); padding: 6px; display: none; flex-direction: column; z-index: 200; }
+    .dropdown-menu.open { display: flex; }
+    .dropdown-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--radius-sm); font-size: 0.88rem; }
+    .dropdown-item:hover { background: var(--surface-hover); }
+    .mobile-menu-btn { display: none; }
+    .hero { padding: 72px 0 84px; border-bottom: 1px solid var(--border); }
+    .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: center; }
+    .hero-title { font-size: clamp(2.2rem, 4vw, 3.2rem); line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; margin: 16px 0 18px; }
+    .hero-desc { font-size: 1.05rem; color: var(--text-muted); margin-bottom: 28px; max-width: 520px; }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+    .hero-trust { display: flex; flex-wrap: wrap; gap: 20px; font-size: 0.84rem; color: var(--text-muted); }
+    .hero-trust span { display: inline-flex; align-items: center; gap: 6px; }
+    .hero-mockup { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); padding: 20px; }
+    .mockup-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
+    .mockup-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .mockup-stat { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; }
+    .mockup-stat small { color: var(--text-muted); font-size: 0.75rem; display: block; }
+    .mockup-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 8px; font-size: 0.84rem; }
+    .section { padding: 76px 0; }
+    .section-alt { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .section-header { text-align: center; max-width: 640px; margin: 0 auto 44px; }
+    .section-header h2 { font-size: 1.9rem; font-weight: 700; margin-bottom: 10px; }
+    .section-header p { color: var(--text-muted); }
+    .features-grid, .security-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .feature-icon { width: 42px; height: 42px; border-radius: 10px; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; margin-bottom: 14px; }
+    .steps-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+    .step-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 20px 16px; }
+    .step-num { width: 30px; height: 30px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 0.85rem; font-weight: 700; display: grid; place-items: center; margin-bottom: 12px; }
+    .benefits-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+    .benefit-list { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+    .benefit-list li { display: flex; align-items: flex-start; gap: 10px; font-size: 0.9rem; }
+    .faq-list { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
+    .faq-q { width: 100%; background: none; border: none; padding: 16px 20px; text-align: left; font-family: var(--font-sans); font-size: 0.95rem; font-weight: 600; color: var(--text-main); display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+    .faq-a { display: none; padding: 12px 20px 16px; font-size: 0.88rem; color: var(--text-muted); border-top: 1px solid var(--border); }
+    .faq-item.open .faq-a { display: block; }
+    .footer { background: var(--navy); color: #CBD5E1; padding: 56px 0 28px; }
+    .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 32px; padding-bottom: 36px; border-bottom: 1px solid #1E293B; }
+    .footer h4 { color: #FFFFFF; font-size: 0.92rem; margin-bottom: 14px; }
+    .footer ul { list-style: none; display: flex; flex-direction: column; gap: 9px; font-size: 0.86rem; }
+    .footer-bottom { padding-top: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 0.82rem; color: #94A3B8; }
+    @media (max-width: 1024px) { .hero-grid, .benefits-grid { grid-template-columns: 1fr; } .features-grid, .security-grid, .steps-grid, .footer-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 768px) {
+      .nav-links, .nav-actions .hide-mobile { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      .nav-links.mobile-open { display: flex; flex-direction: column; position: absolute; top: 68px; left: 0; right: 0; background: var(--surface); border-bottom: 1px solid var(--border); padding: 18px 24px; align-items: flex-start; }
+      .features-grid, .security-grid, .steps-grid, .footer-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand-logo"><span class="brand-icon">+</span><span>MediConnect</span></a>
+      <nav class="nav-links" id="nav-links">
+        <a href="#home">Home</a><a href="#features">Features</a><a href="#how-it-works">How It Works</a>
+        <a href="#for-hospitals">For Hospitals</a><a href="#for-patients">For Patients</a><a href="#security">About</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn btn-ghost btn-sm" onclick="UI.toggleTheme()"><i data-lucide="sun-moon"></i></button>
+        <div class="dropdown">
+          <button class="btn btn-outline btn-sm" onclick="document.getElementById('login-dropdown').classList.toggle('open')">Login <i data-lucide="chevron-down" style="width:15px;height:15px;"></i></button>
+          <div class="dropdown-menu" id="login-dropdown">
+            <a href="pages/patient-login.html" class="dropdown-item"><i data-lucide="user" style="width:16px;height:16px;"></i> Patient Portal</a>
+            <a href="pages/hospital-login.html" class="dropdown-item"><i data-lucide="building-2" style="width:16px;height:16px;"></i> Hospital Portal</a>
+            <a href="pages/admin-login.html" class="dropdown-item"><i data-lucide="shield" style="width:16px;height:16px;"></i> Super Admin</a>
+          </div>
+        </div>
+        <a href="pages/patient-register.html" class="btn btn-primary btn-sm hide-mobile">Get Started</a>
+        <button class="btn btn-ghost btn-sm mobile-menu-btn" onclick="document.getElementById('nav-links').classList.toggle('mobile-open')"><i data-lucide="menu"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero" id="home">
+    <div class="container hero-grid">
+      <div>
+        <span class="badge badge-primary">Centralized Healthcare SaaS Platform</span>
+        <h1 class="hero-title">Your Health Records. Connected Everywhere.</h1>
+        <p class="hero-desc">One secure healthcare platform connecting patients, doctors, and hospitals through centralized digital medical records and consent-first access.</p>
+        <div class="hero-ctas">
+          <a href="pages/patient-register.html" class="btn btn-primary btn-lg">Get Started <i data-lucide="arrow-right" style="width:18px;height:18px;"></i></a>
+          <a href="pages/hospital-register.html" class="btn btn-outline btn-lg">Register Your Hospital</a>
+        </div>
+        <div class="hero-trust">
+          <span><i data-lucide="shield-check" class="text-success" style="width:16px;height:16px;"></i> Consent-First Privacy</span>
+          <span><i data-lucide="lock" class="text-primary" style="width:16px;height:16px;"></i> Immutable Clinical Records</span>
+          <span><i data-lucide="activity" class="text-primary" style="width:16px;height:16px;"></i> Multi-Hospital Ready</span>
+        </div>
+      </div>
+      <div class="hero-mockup">
+        <div class="mockup-top">
+          <div><strong>Rahul Sharma</strong><div class="mono text-muted" style="font-size:0.78rem;">MED-2026-00001</div></div>
+          <span class="badge badge-success">Consent Active</span>
+        </div>
+        <div class="mockup-stats">
+          <div class="mockup-stat"><small>Blood Pressure</small><strong>122/80</strong></div>
+          <div class="mockup-stat"><small>Heart Rate</small><strong>72 bpm</strong></div>
+          <div class="mockup-stat"><small>Active Rx</small><strong>3 Meds</strong></div>
+        </div>
+        <div class="mockup-row"><div><strong>Apollo City Care</strong><div class="text-muted" style="font-size:0.76rem;">Dr. Priya Nair • Cardiology</div></div><span class="badge badge-primary">18 Dec 2026</span></div>
+        <div class="mockup-row"><div><strong>Lipid Profile &amp; CBC</strong><div class="text-muted" style="font-size:0.76rem;">Diagnostic Lab • Verified</div></div><span class="badge badge-success">Normal</span></div>
+        <div class="mockup-row" style="margin-bottom:0;"><div><strong>Fortis Heart Institute</strong><div class="text-muted" style="font-size:0.76rem;">Access Request • 7 Days</div></div><span class="badge badge-warning">Awaiting Consent</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="features">
+    <div class="container">
+      <div class="section-header"><h2>Everything Needed for Connected Care</h2><p>Built for seamless collaboration between patients, clinicians, and multi-hospital networks.</p></div>
+      <div class="features-grid">
+        <div class="card"><div class="feature-icon"><i data-lucide="folder-heart"></i></div><h3>Centralized Medical Records</h3><p class="text-muted" style="font-size:0.88rem;margin-top:6px;">Complete chronological visit histories, vitals, and diagnoses in one timeline.</p></div>
+        <div class="card"><div class="feature-icon"><i data-lucide="network"></i></div><h3>Multi-Hospital Connectivity</h3><p class="text-muted" style="font-size:0.88rem;margin-top:6px;">Switch specialists or visit emergency care without carrying physical folders.</p></div>
+        <div class="card"><div class="feature-icon"><i data-lucide="shield-check"></i></div><h3>Secure Patient Consent</h3><p class="text-muted" style="font-size:0.88rem;margin-top:6px;">Hospitals cannot view medical history until patients explicitly approve access.</p></div>
+        <div class="card"><div class="feature-icon"><i data-lucide="pill"></i></div><h3>Digital Prescriptions</h3><p class="text-muted" style="font-size:0.88rem;margin-top:6px;">Structured, legible prescriptions with exact dosage, duration, and print sheets.</p></div>
+        <div class="card"><div class="feature-icon"><i data-lucide="flask-conical"></i></div><h3>Diagnostic Reports</h3><p class="text-muted" style="font-size:0.88rem;margin-top:6px;">Review lab results and diagnostic attachments linked directly to consultations.</p></div>
+        <div class="card"><div class="feature-icon"><i data-lucide="trending-up"></i></div><h3>Medical History Tracking</h3><p class="text-muted" style="font-size:0.88rem;margin-top:6px;">Monitor blood pressure, heart rate, allergies, and active medications easily.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how-it-works">
+    <div class="container">
+      <div class="section-header"><h2>How MediConnect Works</h2><p>Five simple steps to unified, patient-controlled healthcare records.</p></div>
+      <div class="steps-grid">
+        <div class="step-card"><div class="step-num">1</div><h4>Register</h4><p class="text-muted" style="font-size:0.82rem;margin-top:4px;">Create your account with basic details.</p></div>
+        <div class="step-card"><div class="step-num">2</div><h4>Get Patient ID</h4><p class="text-muted" style="font-size:0.82rem;margin-top:4px;">Receive your unique <span class="mono">MED-2026-XXXXX</span> ID.</p></div>
+        <div class="step-card"><div class="step-num">3</div><h4>Visit Hospital</h4><p class="text-muted" style="font-size:0.82rem;margin-top:4px;">Share your Patient ID at any registered hospital.</p></div>
+        <div class="step-card"><div class="step-num">4</div><h4>Authorize Access</h4><p class="text-muted" style="font-size:0.82rem;margin-top:4px;">Approve consent for specific record categories.</p></div>
+        <div class="step-card"><div class="step-num">5</div><h4>Access Anytime</h4><p class="text-muted" style="font-size:0.82rem;margin-top:4px;">Review visits, Rx, and labs from anywhere.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="for-hospitals">
+    <div class="container benefits-grid">
+      <div class="card">
+        <span class="badge badge-primary">For Hospitals</span>
+        <h3 style="margin-top:12px;">Faster, Informed Clinical Decisions</h3>
+        <ul class="benefit-list">
+          <li><i data-lucide="check-circle-2" class="text-success" style="width:18px;height:18px;"></i> Instant access to verified history upon consent approval.</li>
+          <li><i data-lucide="check-circle-2" class="text-success" style="width:18px;height:18px;"></i> Structured clinical forms &amp; dynamic prescription authoring.</li>
+          <li><i data-lucide="check-circle-2" class="text-success" style="width:18px;height:18px;"></i> Doctor, staff, and appointment management built in.</li>
+        </ul>
+        <a href="pages/hospital-register.html" class="btn btn-outline" style="margin-top:20px;">Register Your Hospital</a>
+      </div>
+      <div class="card" id="for-patients">
+        <span class="badge badge-success">For Patients</span>
+        <h3 style="margin-top:12px;">Complete Ownership of Your Health Data</h3>
+        <ul class="benefit-list">
+          <li><i data-lucide="check-circle-2" class="text-success" style="width:18px;height:18px;"></i> Zero lost prescriptions, lab slips, or discharge summaries.</li>
+          <li><i data-lucide="check-circle-2" class="text-success" style="width:18px;height:18px;"></i> Approve, deny, or revoke hospital access in one click.</li>
+          <li><i data-lucide="check-circle-2" class="text-success" style="width:18px;height:18px;"></i> Visual vitals tracking and downloadable PDF records.</li>
+        </ul>
+        <a href="pages/patient-register.html" class="btn btn-primary" style="margin-top:20px;">Create Patient Account</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="security">
+    <div class="container">
+      <div class="section-header"><h2>Security &amp; Privacy by Architecture</h2><p>Ready for FastAPI + PostgreSQL + JWT deployment.</p></div>
+      <div class="security-grid">
+        <div class="card"><h4>Strict Consent Gating</h4><p class="text-muted" style="font-size:0.88rem;margin-top:6px;">Hospitals only see masked identity details until patient approval.</p></div>
+        <div class="card"><h4>Immutable Clinical Records</h4><p class="text-muted" style="font-size:0.88rem;margin-top:6px;">Finalized records are read-only for patients and use hospital amendments.</p></div>
+        <div class="card"><h4>Full Audit Trails</h4><p class="text-muted" style="font-size:0.88rem;margin-top:6px;">Every consent event and administrative action is logged for compliance.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="faq">
+    <div class="container">
+      <div class="section-header"><h2>Frequently Asked Questions</h2></div>
+      <div class="faq-list">
+        <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">Can a hospital view my medical history without permission?<i data-lucide="chevron-down" style="width:18px;height:18px;"></i></button><div class="faq-a">No. Hospitals only see basic identity info during search. Medical history stays locked until you approve their consent request.</div></div>
+        <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">Can I revoke hospital access later?<i data-lucide="chevron-down" style="width:18px;height:18px;"></i></button><div class="faq-a">Yes, you can revoke access immediately from the Consent Management page.</div></div>
+        <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">How do I test all three portals?<i data-lucide="chevron-down" style="width:18px;height:18px;"></i></button><div class="faq-a">Use the Login dropdown in the top navbar and click the one-click Demo Login button on Patient, Hospital, or Admin login pages.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div><div class="brand-logo" style="color:#fff;margin-bottom:12px;"><span class="brand-icon">+</span><span>MediConnect</span></div><p style="font-size:0.86rem;">Your Health Records. Connected Everywhere.</p></div>
+        <div><h4>Platform</h4><ul><li><a href="#features">Features</a></li><li><a href="#how-it-works">How It Works</a></li><li><a href="#security">Security</a></li></ul></div>
+        <div><h4>Portals</h4><ul><li><a href="pages/patient-login.html">Patient Login</a></li><li><a href="pages/hospital-login.html">Hospital Login</a></li><li><a href="pages/admin-login.html">Admin Console</a></li></ul></div>
+        <div><h4>Onboarding</h4><ul><li><a href="pages/patient-register.html">Patient Register</a></li><li><a href="pages/hospital-register.html">Hospital Register</a></li></ul></div>
+      </div>
+      <div class="footer-bottom"><span>&copy; 2026 MediConnect Healthcare Systems.</span><span>Demo Build: Simulated localStorage data (FastAPI-ready).</span></div>
+    </div>
+  </footer>
+  <script src="js/storage.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patient Search — MediConnect</title>
+  <link rel="stylesheet" href="../css/style.css" /><link rel="stylesheet" href="../css/dashboard.css" /><link rel="stylesheet" href="../css/hospital.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="app-shell" data-role="hospital" data-page="patient-search" data-title="Patient Search &amp; Consent">
+    <div class="card" style="margin-bottom:20px;">
+      <form id="search-form" style="display:flex;gap:12px;flex-wrap:wrap;">
+        <input type="text" id="search-query" class="form-control" style="flex:1;min-width:240px;" placeholder="Search by Patient ID (e.g. MED-2026-00001), Name, or Mobile..." required />
+        <button type="submit" class="btn btn-primary">Search Patient</button>
+      </form>
+    </div>
+    <div id="search-result"></div>
+  </div>
+
+  <!-- Request Access Modal -->
+  <div class="modal-backdrop" id="consent-modal">
+    <div class="modal">
+      <div class="modal-header"><strong>Request Medical Record Access</strong><button class="btn btn-ghost btn-sm" onclick="UI.closeModal('consent-modal')">&times;</button></div>
+      <form id="consent-form">
+        <div class="modal-body">
+          <div class="form-group"><label class="form-label">Access Purpose</label><select id="c-purpose" class="form-control"><option>OPD Consultation</option><option>Follow-Up Care</option><option>Emergency Treatment</option><option>Diagnostic Review</option></select></div>
+          <div class="form-group">
+            <label class="form-label">Requested Record Categories</label>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:0.88rem;">
+              <label><input type="checkbox" value="Medical History" checked /> Medical History</label>
+              <label><input type="checkbox" value="Prescriptions" checked /> Prescriptions</label>
+              <label><input type="checkbox" value="Lab Reports" checked /> Lab Reports</label>
+              <label><input type="checkbox" value="Allergies" checked /> Allergies</label>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group"><label class="form-label">Access Duration</label><select id="c-duration" class="form-control"><option>24 Hours</option><option selected>7 Days</option><option>30 Days</option></select></div>
+            <div class="form-group"><label class="form-label">Simulated OTP (Any 6 digits)</label><input type="text" id="c-otp" class="form-control mono" maxlength="6" placeholder="123456" required /></div>
+          </div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-outline btn-sm" onclick="UI.closeModal('consent-modal')">Cancel</button><button type="submit" class="btn btn-primary btn-sm">Send Consent Request</button></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script><script src="../js/main.js"></script><script src="../js/consent.js"></script><script src="../js/records.js"></script>
+  <script>
+    let activePatient = null;
+
+    document.getElementById('search-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const q = document.getElementById('search-query').value.trim().toLowerCase();
+      const patients = Storage.get(DB_KEYS.PATIENTS, []);
+      activePatient = patients.find(p => p.id.toLowerCase() === q || p.name.toLowerCase().includes(q) || p.mobile === q);
+      renderResult();
+    });
+
+    function renderResult() {
+      const box = document.getElementById('search-result');
+      if (!activePatient) { box.innerHTML = '<div class="card empty-state">No patient found matching your search. Try <strong>MED-2026-00001</strong>.</div>'; return; }
+
+      const session = Storage.getSession();
+      const latest = Consent.getLatest(session.id, activePatient.id);
+      const status = latest ? latest.status : 'Access Not Requested';
+
+      let bodyHTML = '';
+      if (status === 'Access Granted') {
+        const recs = Records.getForPatient(activePatient.id);
+        bodyHTML = `
+          <div style="margin-top:20px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <h4>Authorized Medical History (${recs.length})</h4>
+              <a href="add-medical-record.html?patientId=${activePatient.id}" class="btn btn-primary btn-sm">+ Add Medical Record</a>
+            </div>
+            <div class="table-wrapper"><table><thead><tr><th>Date</th><th>Hospital</th><th>Doctor</th><th>Diagnosis</th><th>Vitals</th></tr></thead>
+            <tbody>${recs.map(r => `<tr><td>${UI.formatDate(r.visitDate)}</td><td>${r.hospitalName}</td><td>${r.doctorName}</td><td><span class="badge badge-primary">${r.diagnosis}</span></td><td>BP: ${r.vitals?.bp} | HR: ${r.vitals?.hr}</td></tr>`).join('') || '<tr><td colspan="5" class="empty-state">No clinical records yet.</td></tr>'}</tbody></table></div>
+          </div>`;
+      } else {
+        bodyHTML = `
+          <div class="lock-banner">
+            <p class="text-muted" style="margin-bottom:14px;"><strong>Medical history is protected.</strong> Patient consent is required before viewing clinical records.</p>
+            ${status === 'Awaiting Consent'
+              ? '<span class="badge badge-warning">Awaiting Patient Approval in Patient Portal</span>'
+              : '<button class="btn btn-primary" onclick="UI.openModal('consent-modal')">Request Medical Record Access</button>'}
+          </div>`;
+      }
+
+      box.innerHTML = `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <div>
+              <h3>${activePatient.name} <span class="badge badge-primary mono">${activePatient.id}</span></h3>
+              <div class="text-muted" style="font-size:0.86rem;margin-top:4px;">${activePatient.age} yrs &bull; ${activePatient.gender} &bull; Mobile: <span class="mono">${UI.maskPhone(activePatient.mobile)}</span></div>
+            </div>
+            <div>${UI.getStatusBadge(status)}</div>
+          </div>
+          ${bodyHTML}
+        </div>`;
+    }
+
+    document.getElementById('consent-form').addEventListener('submit', e => {
+      e.preventDefault();
+      if (document.getElementById('c-otp').value.trim().length !== 6) return UI.toast('Enter 6-digit simulated OTP', 'warning');
+      const cats = [...document.querySelectorAll('#consent-form input[type="checkbox"]:checked')].map(c => c.value);
+      if (!cats.length) return UI.toast('Select at least one record category', 'warning');
+      const s = Storage.getSession();
+      Consent.requestAccess({ hospitalId: s.id, hospitalName: s.name, patientId: activePatient.id, patientName: activePatient.name, purpose: document.getElementById('c-purpose').value, categories: cats, duration: document.getElementById('c-duration').value });
+      UI.closeModal('consent-modal');
+      UI.toast('Consent request sent to patient!', 'success');
+      renderResult();
+    });
+  </script>
+</body>
+</html>

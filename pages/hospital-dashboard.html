@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hospital Dashboard — MediConnect</title>
+  <link rel="stylesheet" href="../css/style.css" /><link rel="stylesheet" href="../css/dashboard.css" /><link rel="stylesheet" href="../css/hospital.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="app-shell" data-role="hospital" data-page="overview" data-title="Hospital Overview">
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Registered Patients</div><div class="kpi-value" id="h-kpi-patients">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Upcoming Appointments</div><div class="kpi-value" id="h-kpi-apts">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total Doctors</div><div class="kpi-value" id="h-kpi-docs">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Records Created</div><div class="kpi-value text-primary" id="h-kpi-recs">0</div></div>
+    </div>
+
+    <div class="grid-2-eq">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Today's &amp; Upcoming Appointments</span><a href="patient-search.html" class="btn btn-primary btn-sm">Search Patient</a></div>
+        <div class="table-wrapper"><table><thead><tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Status</th></tr></thead><tbody id="h-apts-body"></tbody></table></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Recent Medical Records</span><a href="add-medical-record.html" class="btn btn-outline btn-sm">+ Add Record</a></div>
+        <div class="table-wrapper"><table><thead><tr><th>Patient ID</th><th>Doctor</th><th>Diagnosis</th><th>Date</th></tr></thead><tbody id="h-recs-body"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+  <script src="../js/storage.js"></script><script src="../js/main.js"></script><script src="../js/hospital.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const s = Storage.getSession();
+      if (!s) return;
+      const patients = Storage.get(DB_KEYS.PATIENTS, []);
+      const apts = Storage.get(DB_KEYS.APPOINTMENTS, []).filter(a => a.hospitalId === s.id);
+      const docs = Storage.get(DB_KEYS.DOCTORS, []).filter(d => d.hospitalId === s.id);
+      const recs = Storage.get(DB_KEYS.RECORDS, []).filter(r => r.hospitalId === s.id);
+
+      document.getElementById('h-kpi-patients').textContent = patients.length;
+      document.getElementById('h-kpi-apts').textContent = apts.length;
+      document.getElementById('h-kpi-docs').textContent = docs.length;
+      document.getElementById('h-kpi-recs').textContent = recs.length;
+
+      document.getElementById('h-apts-body').innerHTML = apts.length ? apts.map(a => `<tr><td><strong>${a.patientName}</strong><br/><small class="mono text-muted">${a.patientId}</small></td><td>${a.doctorName}</td><td>${UI.formatDate(a.date)}</td><td>${UI.getStatusBadge(a.status)}</td></tr>`).join('') : '<tr><td colspan="4" class="empty-state">No appointments.</td></tr>';
+      document.getElementById('h-recs-body').innerHTML = recs.length ? recs.map(r => `<tr><td class="mono">${r.patientId}</td><td>${r.doctorName}</td><td>${r.diagnosis}</td><td>${UI.formatDate(r.visitDate)}</td></tr>`).join('') : '<tr><td colspan="4" class="empty-state">No records yet.</td></tr>';
+    });
+  </script>
+</body>
+</html>

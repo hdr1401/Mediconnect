@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doctors Management — MediConnect</title>
+  <link rel="stylesheet" href="../css/style.css" /><link rel="stylesheet" href="../css/dashboard.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="app-shell" data-role="hospital" data-page="doctors" data-title="Doctors Management">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:16px;"><button class="btn btn-primary" onclick="UI.openModal('doc-modal')">+ Add Doctor</button></div>
+    <div class="table-wrapper"><table><thead><tr><th>Name</th><th>Specialization</th><th>Department</th><th>License</th><th>Status</th></tr></thead><tbody id="doc-tbody"></tbody></table></div>
+  </div>
+  <div class="modal-backdrop" id="doc-modal">
+    <div class="modal">
+      <div class="modal-header"><strong>Add Doctor</strong><button class="btn btn-ghost btn-sm" onclick="UI.closeModal('doc-modal')">&times;</button></div>
+      <form id="doc-form"><div class="modal-body">
+        <div class="form-group"><label class="form-label">Full Name</label><input type="text" id="d-name" class="form-control" required /></div>
+        <div class="form-grid-2">
+          <div class="form-group"><label class="form-label">Specialization</label><input type="text" id="d-spec" class="form-control" required /></div>
+          <div class="form-group"><label class="form-label">Department</label><input type="text" id="d-dept" class="form-control" required /></div>
+        </div>
+        <div class="form-group"><label class="form-label">License No.</label><input type="text" id="d-lic" class="form-control mono" required /></div>
+      </div><div class="modal-footer"><button type="submit" class="btn btn-primary btn-sm">Save Doctor</button></div></form>
+    </div>
+  </div>
+  <script src="../js/storage.js"></script><script src="../js/main.js"></script>
+  <script>
+    function renderDocs() {
+      const s = Storage.getSession();
+      const docs = Storage.get(DB_KEYS.DOCTORS, []).filter(d => d.hospitalId === s.id);
+      document.getElementById('doc-tbody').innerHTML = docs.map(d => `<tr><td><strong>${d.name}</strong></td><td>${d.specialization}</td><td>${d.department}</td><td class="mono">${d.license}</td><td>${UI.getStatusBadge(d.status)}</td></tr>`).join('');
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      renderDocs();
+      document.getElementById('doc-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const s = Storage.getSession();
+        const docs = Storage.get(DB_KEYS.DOCTORS, []);
+        docs.push({ id: 'DOC-' + Date.now(), hospitalId: s.id, name: document.getElementById('d-name').value, specialization: document.getElementById('d-spec').value, department: document.getElementById('d-dept').value, license: document.getElementById('d-lic').value, status: 'Active' });
+        Storage.set(DB_KEYS.DOCTORS, docs); UI.closeModal('doc-modal'); UI.toast('Doctor added!', 'success'); renderDocs();
+      });
+    });
+  </script>
+</body>
+</html>

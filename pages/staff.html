@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Management — MediConnect</title>
+  <link rel="stylesheet" href="../css/style.css" /><link rel="stylesheet" href="../css/dashboard.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="app-shell" data-role="hospital" data-page="staff" data-title="Staff Management">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:16px;"><button class="btn btn-primary" onclick="UI.openModal('staff-modal')">+ Add Staff Member</button></div>
+    <div class="table-wrapper"><table><thead><tr><th>Name</th><th>Role</th><th>Department</th><th>Contact</th><th>Status</th></tr></thead><tbody id="staff-tbody"></tbody></table></div>
+  </div>
+  <div class="modal-backdrop" id="staff-modal">
+    <div class="modal">
+      <div class="modal-header"><strong>Add Staff Member</strong><button class="btn btn-ghost btn-sm" onclick="UI.closeModal('staff-modal')">&times;</button></div>
+      <form id="staff-form"><div class="modal-body">
+        <div class="form-group"><label class="form-label">Full Name</label><input type="text" id="s-name" class="form-control" required /></div>
+        <div class="form-grid-2">
+          <div class="form-group"><label class="form-label">Role</label><select id="s-role" class="form-control"><option>Nurse</option><option>Receptionist</option><option>Lab Technician</option><option>Coordinator</option></select></div>
+          <div class="form-group"><label class="form-label">Department</label><input type="text" id="s-dept" class="form-control" required /></div>
+        </div>
+        <div class="form-group"><label class="form-label">Contact Phone</label><input type="tel" id="s-phone" class="form-control" required /></div>
+      </div><div class="modal-footer"><button type="submit" class="btn btn-primary btn-sm">Save Staff</button></div></form>
+    </div>
+  </div>
+  <script src="../js/storage.js"></script><script src="../js/main.js"></script>
+  <script>
+    function renderStaff() {
+      const s = Storage.getSession();
+      const list = Storage.get(DB_KEYS.STAFF, []).filter(x => x.hospitalId === s.id);
+      document.getElementById('staff-tbody').innerHTML = list.map(x => `<tr><td><strong>${x.name}</strong></td><td>${x.role}</td><td>${x.department}</td><td class="mono">${x.contact}</td><td>${UI.getStatusBadge(x.status)}</td></tr>`).join('');
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      renderStaff();
+      document.getElementById('staff-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const s = Storage.getSession();
+        const list = Storage.get(DB_KEYS.STAFF, []);
+        list.push({ id: 'STF-' + Date.now(), hospitalId: s.id, name: document.getElementById('s-name').value, role: document.getElementById('s-role').value, department: document.getElementById('s-dept').value, contact: document.getElementById('s-phone').value, status: 'Active' });
+        Storage.set(DB_KEYS.STAFF, list); UI.closeModal('staff-modal'); UI.toast('Staff member added!', 'success'); renderStaff();
+      });
+    });
+  </script>
+</body>
+</html>

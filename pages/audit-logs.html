@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Audit Logs — MediConnect</title>
+  <link rel="stylesheet" href="../css/style.css" /><link rel="stylesheet" href="../css/dashboard.css" /><link rel="stylesheet" href="../css/admin.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="app-shell" data-role="admin" data-page="audit-logs" data-title="Platform Audit Logs">
+    <div class="filter-bar">
+      <input type="text" id="log-search" class="form-control" placeholder="Search actor, action, or target ID..." oninput="renderLogs()" />
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Timestamp</th><th>Actor</th><th>Role</th><th>Action</th><th>Target ID</th><th>Details</th></tr></thead>
+        <tbody id="logs-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+  <script src="../js/storage.js"></script><script src="../js/main.js"></script>
+  <script>
+    function renderLogs() {
+      const q = document.getElementById('log-search').value.toLowerCase();
+      const logs = Storage.get(DB_KEYS.AUDIT_LOGS, []).filter(l => l.actor.toLowerCase().includes(q) || l.action.toLowerCase().includes(q) || l.targetId.toLowerCase().includes(q));
+      document.getElementById('logs-tbody').innerHTML = logs.map(l => `
+        <tr><td class="mono" style="font-size:0.78rem;">${new Date(l.timestamp).toLocaleString()}</td><td><strong>${l.actor}</strong></td><td><span class="badge badge-neutral">${l.role.toUpperCase()}</span></td><td><span class="audit-code">${l.action}</span></td><td class="mono">${l.targetId}</td><td>${l.details}</td></tr>`).join('');
+    }
+    document.addEventListener('DOMContentLoaded', renderLogs);
+  </script>
+</body>
+</html>

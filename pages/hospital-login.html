@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hospital Login — MediConnect</title>
+  <link rel="stylesheet" href="../css/style.css" /><link rel="stylesheet" href="../css/auth.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-brand-panel">
+      <a href="../index.html" class="brand-logo"><span class="brand-icon">+</span><span>MediConnect</span></a>
+      <div class="auth-hero-copy">
+        <span class="badge badge-primary">Hospital Portal</span>
+        <h2>Connected Clinical Care</h2>
+        <p>Search patients, request consent-gated history, author clinical records, and manage care teams.</p>
+      </div>
+      <div style="font-size:0.8rem;color:#64748B;">&copy; 2026 MediConnect</div>
+    </div>
+    <div class="auth-form-panel">
+      <div class="auth-card">
+        <div class="auth-header"><h1>Hospital Sign In</h1><p>Access your verified hospital dashboard.</p></div>
+        <form id="hospital-login-form">
+          <div class="form-group"><label class="form-label">Hospital Email</label><input type="email" id="hEmail" class="form-control" placeholder="hospital@demo.com" required /></div>
+          <div class="form-group"><label class="form-label">Password</label><div class="input-wrap"><input type="password" id="hPass" class="form-control" required /><button type="button" class="toggle-pass" onclick="Auth.togglePassword('hPass', this)"><i data-lucide="eye" style="width:16px;height:16px;"></i></button></div></div>
+          <button type="submit" class="btn btn-primary btn-block">Sign In to Hospital Portal</button>
+        </form>
+        <div class="demo-box">
+          <div class="demo-box-title">Demo Hospital Account</div>
+          <div style="margin-bottom:8px;">Email: <strong class="mono">hospital@demo.com</strong></div>
+          <button type="button" class="btn btn-primary btn-sm btn-block" onclick="Auth.demoHospitalLogin()">One-Click Demo Hospital Login</button>
+          <div class="demo-disclaimer">Frontend-only auth is for demonstration only.</div>
+        </div>
+        <div class="auth-footer">New hospital? <a href="hospital-register.html">Register Your Hospital</a> &middot; <a href="patient-login.html">Patient Login</a></div>
+      </div>
+    </div>
+  </div>
+  <script src="../js/storage.js"></script><script src="../js/main.js"></script><script src="../js/auth.js"></script>
+  <script>
+    document.getElementById('hospital-login-form').addEventListener('submit', e => {
+      e.preventDefault();
+      Auth.loginHospital(document.getElementById('hEmail').value.trim(), document.getElementById('hPass').value);
+    });
+  </script>
+</body>
+</html>

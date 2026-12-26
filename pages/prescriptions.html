@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prescriptions — MediConnect</title>
+  <link rel="stylesheet" href="../css/style.css" /><link rel="stylesheet" href="../css/dashboard.css" /><link rel="stylesheet" href="../css/patient.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="app-shell" data-role="patient" data-page="prescriptions" data-title="My Prescriptions">
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Record ID</th><th>Date</th><th>Hospital</th><th>Doctor</th><th>Medicines</th><th>Action</th></tr></thead>
+        <tbody id="rx-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="rx-modal">
+    <div class="modal modal-lg">
+      <div class="modal-header no-print"><strong>Digital Prescription</strong><button class="btn btn-ghost btn-sm" onclick="UI.closeModal('rx-modal')">&times;</button></div>
+      <div class="modal-body" id="rx-sheet-body"></div>
+      <div class="modal-footer no-print">
+        <button class="btn btn-primary btn-sm" onclick="window.print()">Print / Download Prescription</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script><script src="../js/main.js"></script><script src="../js/records.js"></script>
+  <script>
+    let recs = [];
+    document.addEventListener('DOMContentLoaded', () => {
+      const s = Storage.getSession();
+      if (!s) return;
+      recs = Records.getForPatient(s.id).filter(r => r.prescriptions && r.prescriptions.length);
+      document.getElementById('rx-tbody').innerHTML = recs.length ? recs.map(r => `
+        <tr>
+          <td class="mono">${r.id}</td><td>${UI.formatDate(r.visitDate)}</td><td>${r.hospitalName}</td><td>${r.doctorName}</td>
+          <td>${r.prescriptions.map(p => p.medicine).join(', ')}</td>
+          <td><button class="btn btn-outline btn-sm" onclick="openRx('${r.id}')">View / Print</button></td>
+        </tr>`).join('') : '<tr><td colspan="6" class="empty-state">No prescriptions available.</td></tr>';
+    });
+
+    function openRx(id) {
+      const r = recs.find(x => x.id === id);
+      document.getElementById('rx-sheet-body').innerHTML = `
+        <div class="rx-sheet">
+          <div class="rx-header"><div><h3>${r.hospitalName}</h3><small>${r.doctorName} &bull; ${r.department}</small></div><div style="text-align:right;"><strong class="mono">${r.patientId}</strong><br/><small>${UI.formatDate(r.visitDate)}</small></div></div>
+          <p style="margin-bottom:12px;"><strong>Patient:</strong> ${r.patientName} &nbsp;|&nbsp; <strong>Diagnosis:</strong> ${r.diagnosis}</p>
+          <table><thead><tr><th>Medicine</th><th>Dosage</th><th>Frequency</th><th>Duration</th><th>Instructions</th></tr></thead>
+          <tbody>${r.prescriptions.map(p => `<tr><td><strong>${p.medicine}</strong></td><td>${p.dosage}</td><td>${p.frequency}</td><td>${p.duration}</td><td>${p.instructions}</td></tr>`).join('')}</tbody></table>
+        </div>`;
+      UI.openModal('rx-modal');
+    }
+  </script>
+</body>
+</html>

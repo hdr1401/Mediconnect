@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patient Registration — MediConnect</title>
+  <link rel="stylesheet" href="../css/style.css" /><link rel="stylesheet" href="../css/auth.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="auth-page centered">
+    <div class="auth-card wide">
+      <div id="register-view">
+        <div class="auth-header"><h1>Create Your Patient Account</h1><p>Receive your unique MediConnect Patient ID immediately.</p></div>
+        <form id="patient-register-form">
+          <div class="form-grid-2">
+            <div class="form-group"><label class="form-label">Full Name *</label><input type="text" id="fullName" class="form-control" required /></div>
+            <div class="form-group"><label class="form-label">Date of Birth *</label><input type="date" id="dob" class="form-control" required /></div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group"><label class="form-label">Gender *</label><select id="gender" class="form-control" required><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+            <div class="form-group"><label class="form-label">Mobile Number *</label><input type="tel" id="mobile" class="form-control" pattern="[0-9]{10}" placeholder="10-digit mobile" required /></div>
+          </div>
+          <div class="form-group"><label class="form-label">Email (Optional)</label><input type="email" id="email" class="form-control" /></div>
+          <div class="form-grid-2">
+            <div class="form-group"><label class="form-label">Password *</label><div class="input-wrap"><input type="password" id="regPassword" class="form-control" minlength="6" required /><button type="button" class="toggle-pass" onclick="Auth.togglePassword('regPassword', this)"><i data-lucide="eye" style="width:16px;height:16px;"></i></button></div></div>
+            <div class="form-group"><label class="form-label">Confirm Password *</label><div class="input-wrap"><input type="password" id="confirmPassword" class="form-control" minlength="6" required /><button type="button" class="toggle-pass" onclick="Auth.togglePassword('confirmPassword', this)"><i data-lucide="eye" style="width:16px;height:16px;"></i></button></div></div>
+          </div>
+          <label class="checkbox-row"><input type="checkbox" required /><span>I agree to the Terms of Service and Privacy Policy.</span></label>
+          <button type="submit" class="btn btn-primary btn-block">Verify Mobile &amp; Register</button>
+        </form>
+        <div class="auth-footer">Already registered? <a href="patient-login.html">Sign In</a></div>
+      </div>
+      <div id="success-view" style="display:none;text-align:center;">
+        <h1 style="margin-bottom:6px;">Registration Successful!</h1>
+        <p class="text-muted">Share this unique Patient ID at any registered MediConnect hospital.</p>
+        <div class="id-highlight">
+          <div style="font-size:0.8rem;color:var(--text-muted);">YOUR UNIQUE PATIENT ID</div>
+          <div class="generated-id" id="generated-patient-id">MED-2026-00000</div>
+          <button class="btn btn-outline btn-sm" onclick="navigator.clipboard?.writeText(document.getElementById('generated-patient-id').textContent);UI.toast('Copied!','success')">Copy ID</button>
+        </div>
+        <a href="patient-dashboard.html" class="btn btn-primary btn-block">Go to Patient Dashboard</a>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="otp-modal">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-header"><strong>Simulated OTP Verification</strong><button class="btn btn-ghost btn-sm" onclick="UI.closeModal('otp-modal')">&times;</button></div>
+      <div class="modal-body">
+        <p class="text-muted" style="font-size:0.86rem;margin-bottom:14px;">Enter any 6-digit code (e.g., <strong class="mono">123456</strong>) to simulate verification.</p>
+        <input type="text" id="modal-otp" class="form-control mono" maxlength="6" placeholder="123456" />
+      </div>
+      <div class="modal-footer"><button class="btn btn-outline btn-sm" onclick="UI.closeModal('otp-modal')">Cancel</button><button class="btn btn-primary btn-sm" onclick="completeReg()">Verify &amp; Finish</button></div>
+    </div>
+  </div>
+  <script src="../js/storage.js"></script><script src="../js/main.js"></script><script src="../js/auth.js"></script>
+  <script>
+    let pending = null;
+    document.getElementById('patient-register-form').addEventListener('submit', e => {
+      e.preventDefault();
+      if (document.getElementById('regPassword').value !== document.getElementById('confirmPassword').value) return UI.toast('Passwords do not match', 'danger');
+      pending = { name: fullName.value, dob: dob.value, gender: gender.value, mobile: mobile.value, email: email.value, password: regPassword.value };
+      UI.openModal('otp-modal');
+    });
+    function completeReg() {
+      if (document.getElementById('modal-otp').value.trim().length !== 6) return UI.toast('Enter 6 digits', 'warning');
+      const created = Auth.registerPatient(pending);
+      if (!created) return;
+      UI.closeModal('otp-modal');
+      document.getElementById('register-view').style.display = 'none';
+      document.getElementById('success-view').style.display = 'block';
+      document.getElementById('generated-patient-id').textContent = created.id;
+    }
+  </script>
+</body>
+</html>

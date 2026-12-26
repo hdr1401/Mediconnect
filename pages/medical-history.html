@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medical History — MediConnect</title>
+  <link rel="stylesheet" href="../css/style.css" /><link rel="stylesheet" href="../css/dashboard.css" /><link rel="stylesheet" href="../css/patient.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="app-shell" data-role="patient" data-page="medical-history" data-title="Medical History">
+    <div class="filter-bar">
+      <input type="text" id="search-rec" class="form-control" placeholder="Search diagnosis, doctor, symptoms..." oninput="renderHistory()" />
+      <select id="filter-hosp" class="form-control" onchange="renderHistory()"><option value="">All Hospitals</option></select>
+    </div>
+    <div id="history-list"></div>
+  </div>
+
+  <div class="modal-backdrop" id="record-modal">
+    <div class="modal modal-lg">
+      <div class="modal-header"><strong>Complete Clinical Record (Read-Only)</strong><button class="btn btn-ghost btn-sm" onclick="UI.closeModal('record-modal')">&times;</button></div>
+      <div class="modal-body" id="record-modal-body"></div>
+      <div class="modal-footer">
+        <button class="btn btn-outline btn-sm" onclick="window.print()">Download / Print PDF</button>
+        <button class="btn btn-primary btn-sm" onclick="UI.closeModal('record-modal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script><script src="../js/main.js"></script><script src="../js/records.js"></script>
+  <script>
+    let allRecords = [];
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = Storage.getSession();
+      if (!session) return;
+      allRecords = Records.getForPatient(session.id);
+      const hosps = [...new Set(allRecords.map(r => r.hospitalName))];
+      const sel = document.getElementById('filter-hosp');
+      hosps.forEach(h => sel.innerHTML += `<option value="${h}">${h}</option>`);
+      renderHistory();
+    });
+
+    function renderHistory() {
+      const q = document.getElementById('search-rec').value.toLowerCase();
+      const h = document.getElementById('filter-hosp').value;
+      const filtered = allRecords.filter(r => (!h || r.hospitalName === h) && (r.diagnosis.toLowerCase().includes(q) || r.doctorName.toLowerCase().includes(q) || r.symptoms.toLowerCase().includes(q)));
+      const container = document.getElementById('history-list');
+      container.innerHTML = filtered.length ? filtered.map(r => `
+        <div class="card record-card">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <div>
+              <span class="badge badge-primary">${r.diagnosis}</span>
+              <h3 style="margin-top:8px;">${r.hospitalName} &mdash; ${r.doctorName}</h3>
+              <div class="text-muted" style="font-size:0.84rem;">${UI.formatDate(r.visitDate)} &bull; ${r.department} (${r.visitType})</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:flex-start;">
+              <button class="btn btn-primary btn-sm" onclick="viewRecord('${r.id}')">View Complete Record</button>
+            </div>
+          </div>
+          <div class="vitals-strip">
+            <span class="vital-pill"><strong>BP:</strong> ${r.vitals?.bp || '—'}</span>
+            <span class="vital-pill"><strong>HR:</strong> ${r.vitals?.hr || '—'} bpm</span>
+            <span class="vital-pill"><strong>Temp:</strong> ${r.vitals?.temp || '—'}</span>
+            <span class="vital-pill"><strong>Allergies:</strong> ${r.allergies || 'None'}</span>
+          </div>
+          <p class="text-muted" style="font-size:0.88rem;"><strong>Symptoms:</strong> ${r.symptoms}</p>
+        </div>`).join('') : '<div class="card empty-state">No matching medical records found.</div>';
+    }
+
+    function viewRecord(id) {
+      const r = allRecords.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById('record-modal-body').innerHTML = `
+        <div style="margin-bottom:14px;"><strong>${r.hospitalName}</strong> &bull; ${r.doctorName} (${UI.formatDate(r.visitDate)})</div>
+        <div class="vitals-strip">
+          <span class="vital-pill">BP: ${r.vitals?.bp}</span><span class="vital-pill">HR: ${r.vitals?.hr} bpm</span><span class="vital-pill">Temp: ${r.vitals?.temp}</span><span class="vital-pill">Weight: ${r.vitals?.weight || '—'}</span>
+        </div>
+        <p style="margin:10px 0;"><strong>Diagnosis:</strong> ${r.diagnosis}</p>
+        <p style="margin:10px 0;"><strong>Symptoms:</strong> ${r.symptoms}</p>
+        <p style="margin:10px 0;"><strong>Doctor Notes:</strong> ${r.notes}</p>
+        <h4 style="margin:16px 0 8px;">Prescriptions</h4>
+        ${(r.prescriptions || []).map(p => `<div style="padding:8px;border:1px solid var(--border);border-radius:6px;margin-bottom:6px;font-size:0.86rem;"><strong>${p.medicine}</strong> (${p.dosage}) — ${p.frequency} for ${p.duration} <em>(${p.instructions})</em></div>`).join('') || '<p class="text-muted">None</p>'}
+        ${(r.amendments && r.amendments.length) ? `<h4 style="margin:16px 0 8px;color:var(--warning);">Clinical Amendments</h4>` + r.amendments.map(a => `<div style="padding:8px;background:var(--warning-bg);border-radius:6px;font-size:0.84rem;margin-bottom:6px;"><strong>${a.date} (${a.doctorName}):</strong> ${a.note}</div>`).join('') : ''}
+      `;
+      UI.openModal('record-modal');
+    }
+  </script>
+</body>
+</html>

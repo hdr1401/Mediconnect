@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab Reports — MediConnect</title>
+  <link rel="stylesheet" href="../css/style.css" /><link rel="stylesheet" href="../css/dashboard.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="app-shell" data-role="patient" data-page="lab-reports" data-title="Diagnostic & Lab Reports">
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Report Name</th><th>Date</th><th>Hospital</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="labs-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+  <script src="../js/storage.js"></script><script src="../js/main.js"></script><script src="../js/records.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const s = Storage.getSession();
+      if (!s) return;
+      const labs = [];
+      Records.getForPatient(s.id).forEach(r => (r.labReports || []).forEach(l => labs.push({ ...l, hospital: r.hospitalName })));
+      document.getElementById('labs-tbody').innerHTML = labs.length ? labs.map(l => `
+        <tr><td><strong>${l.name}</strong></td><td>${UI.formatDate(l.date)}</td><td>${l.hospital}</td><td>${UI.getStatusBadge(l.status || 'Normal')}</td>
+        <td><button class="btn btn-outline btn-sm" onclick="UI.toast('Downloading demo PDF for ${l.name}...','info')">Download PDF</button></td></tr>`).join('') : '<tr><td colspan="5" class="empty-state">No lab reports found.</td></tr>';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patient Dashboard — MediConnect</title>
+  <link rel="stylesheet" href="../css/style.css" /><link rel="stylesheet" href="../css/dashboard.css" /><link rel="stylesheet" href="../css/patient.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div id="app-shell" data-role="patient" data-page="overview" data-title="Patient Overview">
+    <div style="margin-bottom:20px;">
+      <h2 id="welcome-msg">Welcome back!</h2>
+      <p class="text-muted" style="font-size:0.9rem;">Here is a summary of your connected health records.</p>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Total Hospital Visits</div><div class="kpi-value" id="kpi-visits">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total Prescriptions</div><div class="kpi-value" id="kpi-rx">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total Lab Reports</div><div class="kpi-value" id="kpi-labs">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Active Medications</div><div class="kpi-value text-primary" id="kpi-meds">0</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Health Overview (Heart Rate Trend)</span></div>
+        <canvas id="healthChart" height="140"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Upcoming Appointments</span><a href="appointments.html" class="btn btn-ghost btn-sm">View All</a></div>
+        <div id="upcoming-apts"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="card-title">Recent Medical History</span><a href="medical-history.html" class="btn btn-outline btn-sm">View Full History</a></div>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>Hospital</th><th>Doctor</th><th>Visit Date</th><th>Diagnosis</th><th>Action</th></tr></thead>
+          <tbody id="recent-history-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script><script src="../js/main.js"></script><script src="../js/records.js"></script><script src="../js/patient.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = Storage.getSession();
+      if (!session) return;
+      document.getElementById('welcome-msg').textContent = `Welcome back, ${session.name.split(' ')[0]}!`;
+
+      const recs = Records.getForPatient(session.id);
+      const rxCount = recs.reduce((acc, r) => acc + (r.prescriptions?.length || 0), 0);
+      const labCount = recs.reduce((acc, r) => acc + (r.labReports?.length || 0), 0);
+      document.getElementById('kpi-visits').textContent = recs.length;
+      document.getElementById('kpi-rx').textContent = rxCount;
+      document.getElementById('kpi-labs').textContent = labCount;
+      document.getElementById('kpi-meds').textContent = rxCount;
+
+      const tbody = document.getElementById('recent-history-body');
+      tbody.innerHTML = recs.length ? recs.slice(0, 5).map(r => `
+        <tr>
+          <td><strong>${r.hospitalName}</strong></td>
+          <td>${r.doctorName}</td>
+          <td>${UI.formatDate(r.visitDate)}</td>
+          <td><span class="badge badge-primary">${r.diagnosis}</span></td>
+          <td><a href="medical-history.html" class="btn btn-outline btn-sm">View Details</a></td>
+        </tr>`).join('') : '<tr><td colspan="5" class="empty-state">No medical records yet.</td></tr>';
+
+      const apts = Storage.get(DB_KEYS.APPOINTMENTS, []).filter(a => a.patientId === session.id && a.status === 'Upcoming');
+      document.getElementById('upcoming-apts').innerHTML = apts.length ? apts.map(a => `
+        <div style="padding:12px;border:1px solid var(--border);border-radius:8px;margin-bottom:10px;">
+          <strong>${a.doctorName}</strong> <span class="badge badge-primary">${a.department}</span>
+          <div class="text-muted" style="font-size:0.82rem;margin-top:4px;">${a.hospitalName} &bull; ${UI.formatDate(a.date)} at ${a.time}</div>
+        </div>`).join('') : '<div class="empty-state">No upcoming appointments.</div>';
+
+      const ctx = document.getElementById('healthChart');
+      if (ctx && window.Chart) {
+        const labels = recs.length ? recs.map(r => UI.formatDate(r.visitDate)).reverse() : ['Oct', 'Nov', 'Dec'];
+        const data = recs.length ? recs.map(r => r.vitals?.hr || 72).reverse() : [72, 74, 76];
+        new Chart(ctx, {
+          type: 'line',
+          data: { labels, datasets: [{ label: 'Heart Rate (bpm)', data, borderColor: '#2563EB', backgroundColor: 'rgba(37,99,235,0.1)', fill: true, tension: 0.35 }] },
+          options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: false, min: 50, max: 110 } } }
+        });
+      }
+    });
+  </script>
+</body>
+</html>

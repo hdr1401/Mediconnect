@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Hospitals — MediConnect</title>
+  <link rel="stylesheet" href="../css/style.css" /><link rel="stylesheet" href="../css/dashboard.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="app-shell" data-role="admin" data-page="hospitals" data-title="Registered Hospitals">
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Hospital Name</th><th>Reg. Number</th><th>Location</th><th>Email</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="mh-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+  <script src="../js/storage.js"></script><script src="../js/main.js"></script><script src="../js/admin.js"></script>
+  <script>
+    function renderHospitals() {
+      const hosps = Storage.get(DB_KEYS.HOSPITALS, []).filter(h => h.status === 'Active' || h.status === 'Suspended');
+      document.getElementById('mh-tbody').innerHTML = hosps.map(h => `
+        <tr>
+          <td><strong>${h.name}</strong></td><td class="mono">${h.regNumber}</td><td>${h.location}</td><td>${h.email}</td><td>${UI.getStatusBadge(h.status)}</td>
+          <td>${h.status === 'Active'
+            ? `<button class="btn btn-danger btn-sm" onclick="toggleHosp('${h.id}','Suspended')">Suspend</button>`
+            : `<button class="btn btn-success btn-sm" onclick="toggleHosp('${h.id}','Active')">Activate</button>`}</td>
+        </tr>`).join('');
+    }
+    function toggleHosp(id, status) {
+      AdminModule.updateHospitalStatus(id, status);
+      UI.toast(`Hospital status updated to ${status}`, status === 'Active' ? 'success' : 'warning');
+      renderHospitals();
+    }
+    document.addEventListener('DOMContentLoaded', renderHospitals);
+  </script>
+</body>
+</html>

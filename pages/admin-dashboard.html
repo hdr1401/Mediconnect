@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Super Admin Dashboard — MediConnect</title>
+  <link rel="stylesheet" href="../css/style.css" /><link rel="stylesheet" href="../css/dashboard.css" /><link rel="stylesheet" href="../css/admin.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="app-shell" data-role="admin" data-page="overview" data-title="Platform Overview">
+    <div class="kpi-grid-5">
+      <div class="kpi-card"><div class="kpi-label">Total Hospitals</div><div class="kpi-value" id="a-hosps">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Pending Applications</div><div class="kpi-value text-warning" id="a-pending">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Active Hospitals</div><div class="kpi-value text-success" id="a-active">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total Patients</div><div class="kpi-value" id="a-patients">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Medical Records</div><div class="kpi-value text-primary" id="a-recs">0</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="card-title">Recent Platform Audit Events</span><a href="audit-logs.html" class="btn btn-outline btn-sm">View All Logs</a></div>
+      <div class="table-wrapper"><table><thead><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody id="a-logs-body"></tbody></table></div>
+    </div>
+  </div>
+  <script src="../js/storage.js"></script><script src="../js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const hosps = Storage.get(DB_KEYS.HOSPITALS, []);
+      document.getElementById('a-hosps').textContent = hosps.length;
+      document.getElementById('a-pending').textContent = hosps.filter(h => h.status === 'Pending').length;
+      document.getElementById('a-active').textContent = hosps.filter(h => h.status === 'Active').length;
+      document.getElementById('a-patients').textContent = Storage.get(DB_KEYS.PATIENTS, []).length;
+      document.getElementById('a-recs').textContent = Storage.get(DB_KEYS.RECORDS, []).length;
+
+      const logs = Storage.get(DB_KEYS.AUDIT_LOGS, []).slice(0, 6);
+      document.getElementById('a-logs-body').innerHTML = logs.map(l => `<tr><td class="mono" style="font-size:0.78rem;">${new Date(l.timestamp).toLocaleString()}</td><td>${l.actor}</td><td><span class="audit-code">${l.action}</span></td><td class="mono">${l.targetId}</td><td>${l.details}</td></tr>`).join('');
+    });
+  </script>
+</body>
+</html>

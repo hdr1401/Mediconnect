@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consent Management — MediConnect</title>
+  <link rel="stylesheet" href="../css/style.css" /><link rel="stylesheet" href="../css/dashboard.css" /><link rel="stylesheet" href="../css/patient.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="app-shell" data-role="patient" data-page="consent" data-title="Consent Management">
+    <div id="pending-section" style="margin-bottom:24px;"></div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Complete Consent History</span></div>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>Hospital</th><th>Request Date</th><th>Purpose</th><th>Requested Records</th><th>Duration</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="consent-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <script src="../js/storage.js"></script><script src="../js/main.js"></script><script src="../js/consent.js"></script>
+  <script>
+    function renderConsents() {
+      const s = Storage.getSession();
+      const all = Storage.get(DB_KEYS.CONSENTS, []).filter(c => c.patientId === s.id);
+      const pending = all.filter(c => c.status === 'Awaiting Consent');
+      document.getElementById('pending-section').innerHTML = pending.length ? `<h3 style="margin-bottom:12px;">Pending Access Requests (${pending.length})</h3>` + pending.map(c => `
+        <div class="card consent-card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+          <div>
+            <strong>${c.hospitalName}</strong> &bull; <span class="text-muted" style="font-size:0.84rem;">Requested ${UI.formatDate(c.requestDate)}</span>
+            <div style="font-size:0.88rem;margin-top:4px;"><strong>Purpose:</strong> ${c.purpose} &nbsp;|&nbsp; <strong>Duration:</strong> ${c.duration}</div>
+            <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">${c.categories.map(cat => `<span class="badge badge-primary">${cat}</span>`).join('')}</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-success btn-sm" onclick="handleConsent('${c.id}','Access Granted')">Approve Access</button>
+            <button class="btn btn-danger btn-sm" onclick="handleConsent('${c.id}','Access Denied')">Deny</button>
+          </div>
+        </div>`).join('') : '';
+
+      document.getElementById('consent-tbody').innerHTML = all.length ? all.map(c => `
+        <tr>
+          <td><strong>${c.hospitalName}</strong></td><td>${UI.formatDate(c.requestDate)}</td><td>${c.purpose}</td>
+          <td>${c.categories.join(', ')}</td><td>${c.duration}</td><td>${UI.getStatusBadge(c.status)}</td>
+          <td>${c.status === 'Access Granted' ? `<button class="btn btn-danger btn-sm" onclick="handleConsent('${c.id}','Consent Revoked')">Revoke Access</button>` : '—'}</td>
+        </tr>`).join('') : '<tr><td colspan="7" class="empty-state">No consent records found.</td></tr>';
+    }
+    function handleConsent(id, status) {
+      Consent.updateStatus(id, status);
+      UI.toast(`Consent updated to: ${status}`, status === 'Access Granted' ? 'success' : 'warning');
+      renderConsents();
+    }
+    document.addEventListener('DOMContentLoaded', renderConsents);
+  </script>
+</body>
+</html>

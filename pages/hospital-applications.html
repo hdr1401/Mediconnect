@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hospital Applications — MediConnect</title>
+  <link rel="stylesheet" href="../css/style.css" /><link rel="stylesheet" href="../css/dashboard.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="app-shell" data-role="admin" data-page="applications" data-title="Hospital Verification Queue">
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Hospital Name</th><th>Registration No.</th><th>Location</th><th>Contact</th><th>Submitted</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="app-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+  <script src="../js/storage.js"></script><script src="../js/main.js"></script><script src="../js/admin.js"></script>
+  <script>
+    function renderApps() {
+      const hosps = Storage.get(DB_KEYS.HOSPITALS, []);
+      document.getElementById('app-tbody').innerHTML = hosps.map(h => `
+        <tr>
+          <td><strong>${h.name}</strong><br/><small class="text-muted">${h.type}</small></td>
+          <td class="mono">${h.regNumber}</td><td>${h.location}</td><td>${h.contact}</td><td>${UI.formatDate(h.submittedAt)}</td>
+          <td>${UI.getStatusBadge(h.status)}</td>
+          <td style="display:flex;gap:6px;">
+            ${h.status === 'Pending' ? `<button class="btn btn-success btn-sm" onclick="verifyHosp('${h.id}','Active')">Approve</button><button class="btn btn-danger btn-sm" onclick="verifyHosp('${h.id}','Rejected')">Reject</button>` : '<span class="text-muted">Reviewed</span>'}
+          </td>
+        </tr>`).join('');
+    }
+    function verifyHosp(id, status) {
+      AdminModule.updateHospitalStatus(id, status);
+      UI.toast(`Hospital marked as ${status}`, status === 'Active' ? 'success' : 'danger');
+      renderApps();
+    }
+    document.addEventListener('DOMContentLoaded', renderApps);
+  </script>
+</body>
+</html>

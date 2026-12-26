@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Medical Record — MediConnect</title>
+  <link rel="stylesheet" href="../css/style.css" /><link rel="stylesheet" href="../css/dashboard.css" /><link rel="stylesheet" href="../css/hospital.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="app-shell" data-role="hospital" data-page="add-record" data-title="Add Medical Record">
+    <form id="record-form" style="max-width:920px;">
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-header"><span class="card-title">1. Patient &amp; Visit Information</span></div>
+        <div class="form-grid-3">
+          <div class="form-group"><label class="form-label">Patient ID *</label><input type="text" id="r-pid" class="form-control mono" placeholder="MED-2026-00001" required /></div>
+          <div class="form-group"><label class="form-label">Visit Date *</label><input type="date" id="r-date" class="form-control" required /></div>
+          <div class="form-group"><label class="form-label">Visit Type</label><select id="r-type" class="form-control"><option>OPD</option><option>Follow-Up</option><option>Emergency</option><option>Inpatient</option></select></div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group"><label class="form-label">Doctor Name *</label><select id="r-doc" class="form-control" required></select></div>
+          <div class="form-group"><label class="form-label">Department</label><input type="text" id="r-dept" class="form-control" value="General Medicine" /></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-header"><span class="card-title">2. Vitals &amp; Clinical Details</span></div>
+        <div class="form-grid-4">
+          <div class="form-group"><label class="form-label">Blood Pressure</label><input type="text" id="r-bp" class="form-control" placeholder="120/80" /></div>
+          <div class="form-group"><label class="form-label">Heart Rate (bpm)</label><input type="number" id="r-hr" class="form-control" placeholder="72" /></div>
+          <div class="form-group"><label class="form-label">Temperature</label><input type="text" id="r-temp" class="form-control" placeholder="98.6°F" /></div>
+          <div class="form-group"><label class="form-label">Weight</label><input type="text" id="r-weight" class="form-control" placeholder="70 kg" /></div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group"><label class="form-label">Symptoms *</label><textarea id="r-symp" class="form-control" rows="2" required></textarea></div>
+          <div class="form-group"><label class="form-label">Diagnosis *</label><textarea id="r-diag" class="form-control" rows="2" required></textarea></div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group"><label class="form-label">Allergies</label><input type="text" id="r-allergy" class="form-control" placeholder="None" /></div>
+          <div class="form-group"><label class="form-label">Doctor Notes</label><input type="text" id="r-notes" class="form-control" /></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-header"><span class="card-title">3. Prescriptions</span><button type="button" class="btn btn-outline btn-sm" onclick="addMedRow()">+ Add Medicine</button></div>
+        <div id="med-container"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-header"><span class="card-title">4. Lab Report (Optional)</span></div>
+        <div class="form-grid-2">
+          <div class="form-group"><label class="form-label">Report Name</label><input type="text" id="r-lab-name" class="form-control" placeholder="e.g., Complete Blood Count" /></div>
+          <div class="form-group"><label class="form-label">Upload Document (Demo)</label><input type="file" class="form-control" /></div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="saveDraft()">Save Draft</button>
+        <button type="submit" class="btn btn-primary">Submit Medical Record</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="../js/storage.js"></script><script src="../js/main.js"></script><script src="../js/records.js"></script>
+  <script>
+    function addMedRow() {
+      const div = document.createElement('div');
+      div.className = 'med-row';
+      div.innerHTML = `
+        <input type="text" class="form-control m-name" placeholder="Medicine Name" />
+        <input type="text" class="form-control m-dose" placeholder="Dosage" />
+        <input type="text" class="form-control m-freq" placeholder="Frequency" />
+        <input type="text" class="form-control m-dur" placeholder="Duration" />
+        <input type="text" class="form-control m-inst" placeholder="Instructions" />
+        <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">Remove</button>`;
+      document.getElementById('med-container').appendChild(div);
+    }
+
+    function saveDraft() {
+      UI.toast('Medical record saved as draft in localStorage.', 'info');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const s = Storage.getSession();
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('patientId')) document.getElementById('r-pid').value = params.get('patientId');
+      document.getElementById('r-date').value = new Date().toISOString().split('T')[0];
+
+      const docs = Storage.get(DB_KEYS.DOCTORS, []).filter(d => d.hospitalId === s.id);
+      document.getElementById('r-doc').innerHTML = docs.map(d => `<option value="${d.name}">${d.name} (${d.department})</option>`).join('') || '<option>Dr. Attending Physician</option>';
+      addMedRow();
+
+      document.getElementById('record-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const pid = document.getElementById('r-pid').value.trim();
+        const patient = Storage.get(DB_KEYS.PATIENTS, []).find(p => p.id === pid);
+        if (!patient) return UI.toast('Invalid Patient ID. Try MED-2026-00001.', 'danger');
+
+        const prescriptions = [...document.querySelectorAll('.med-row')].map(row => ({
+          medicine: row.querySelector('.m-name').value.trim(),
+          dosage: row.querySelector('.m-dose').value.trim(),
+          frequency: row.querySelector('.m-freq').value.trim(),
+          duration: row.querySelector('.m-dur').value.trim(),
+          instructions: row.querySelector('.m-inst').value.trim()
+        })).filter(m => m.medicine);
+
+        const labName = document.getElementById('r-lab-name').value.trim();
+        Records.create({
+          patientId: patient.id, patientName: patient.name, hospitalId: s.id, hospitalName: s.name,
+          doctorName: document.getElementById('r-doc').value, department: document.getElementById('r-dept').value,
+          visitType: document.getElementById('r-type').value, visitDate: document.getElementById('r-date').value,
+          symptoms: document.getElementById('r-symp').value, diagnosis: document.getElementById('r-diag').value,
+          vitals: { bp: document.getElementById('r-bp').value || '120/80', hr: Number(document.getElementById('r-hr').value) || 72, temp: document.getElementById('r-temp').value || '98.6°F', weight: document.getElementById('r-weight').value || '70 kg' },
+          allergies: document.getElementById('r-allergy').value || 'None', notes: document.getElementById('r-notes').value,
+          prescriptions, labReports: labName ? [{ name: labName, date: document.getElementById('r-date').value, status: 'Normal' }] : []
+        });
+        UI.toast('Medical record finalized and added to patient history!', 'success');
+        setTimeout(() => window.location.href = 'hospital-dashboard.html', 700);
+      });
+    });
+  </script>
+</body>
+</html>

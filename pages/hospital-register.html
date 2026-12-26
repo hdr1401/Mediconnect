@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hospital Registration — MediConnect</title>
+  <link rel="stylesheet" href="../css/style.css" /><link rel="stylesheet" href="../css/auth.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="auth-page centered">
+    <div class="auth-card wide">
+      <div id="h-reg-view">
+        <div class="auth-header"><h1>Register Your Hospital</h1><p>Applications are verified by Super Admin before activation.</p></div>
+        <form id="hospital-register-form">
+          <div class="form-grid-2">
+            <div class="form-group"><label class="form-label">Hospital Name *</label><input type="text" id="hName" class="form-control" required /></div>
+            <div class="form-group"><label class="form-label">Registration / License No. *</label><input type="text" id="hReg" class="form-control mono" placeholder="REG-MH-2026-0001" required /></div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group"><label class="form-label">Facility Type *</label><select id="hType" class="form-control" required><option>Multi-Specialty</option><option>Specialty Hospital</option><option>Clinic</option><option>Diagnostic Center</option></select></div>
+            <div class="form-group"><label class="form-label">City &amp; State *</label><input type="text" id="hLoc" class="form-control" placeholder="Surat, Gujarat" required /></div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group"><label class="form-label">Contact Phone *</label><input type="tel" id="hContact" class="form-control" required /></div>
+            <div class="form-group"><label class="form-label">Official Email *</label><input type="email" id="hEmail" class="form-control" required /></div>
+          </div>
+          <div class="form-group"><label class="form-label">Password *</label><input type="password" id="hPass" class="form-control" minlength="6" required /></div>
+          <button type="submit" class="btn btn-primary btn-block">Submit Hospital Application</button>
+        </form>
+        <div class="auth-footer">Already verified? <a href="hospital-login.html">Hospital Sign In</a></div>
+      </div>
+      <div id="h-success-view" style="display:none;text-align:center;">
+        <span class="badge badge-warning" style="margin-bottom:12px;">Pending Super Admin Verification</span>
+        <h2>Application Submitted!</h2>
+        <p class="text-muted" style="margin:12px 0 20px;">Your hospital registration is now in the Super Admin verification queue. Log in as Super Admin (<span class="mono">admin@demo.com</span>) to approve it.</p>
+        <a href="admin-login.html" class="btn btn-primary">Go to Super Admin Console</a>
+      </div>
+    </div>
+  </div>
+  <script src="../js/storage.js"></script><script src="../js/main.js"></script><script src="../js/auth.js"></script>
+  <script>
+    document.getElementById('hospital-register-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const res = Auth.registerHospital({ name: hName.value, regNumber: hReg.value, type: hType.value, location: hLoc.value, contact: hContact.value, email: hEmail.value, password: hPass.value });
+      if (res) { document.getElementById('h-reg-view').style.display = 'none'; document.getElementById('h-success-view').style.display = 'block'; }
+    });
+  </script>
+</body>
+</html>
